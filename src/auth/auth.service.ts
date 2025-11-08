@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 /* eslint-disable @typescript-eslint/no-unnecessary-type-assertion */
 /* eslint-disable prettier/prettier */
 import { Injectable, UnauthorizedException } from '@nestjs/common';
@@ -43,4 +45,28 @@ export class AuthService {
     });
     return { access_token, refresh_token };
   }
+
+  async refreshTokens(refreshToken: string) {
+    try {
+      const payload = await this.jwtService.verifyAsync(refreshToken, {
+        secret: process.env.JWT_REFRESH_SECRET,
+      });
+      const newAccessToken = this.jwtService.sign(
+        { userId: payload.userId, email: payload.email },
+        {
+          secret: process.env.JWT_SECRET,
+          expiresIn: '15m',
+        },
+      );
+ 
+ 
+      return {
+        access_token: newAccessToken,
+      };
+    } catch (error : any) {
+      console.error('Error refreshing tokens:', error.message);
+      throw new UnauthorizedException('Invalid refresh token');
+    }
+  }
+ 
 }

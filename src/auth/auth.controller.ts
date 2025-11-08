@@ -22,4 +22,9 @@ export class AuthController {
   ): Promise<Tokens> {
     return this.authService.login(email, password);
   }
+
+  @Post('refresh')
+  async refresh(@Body('refresh_token') refreshToken: string) {
+    return this.authService.refreshTokens(refreshToken);
+  }
 }
